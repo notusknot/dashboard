@@ -310,6 +310,43 @@ $('theme-btn').addEventListener('click', () => {
 });
 applyTheme();
 
+// ── wallpaper ───────────────────────────────────────────────────────────────
+// Per-browser: the picked image is downscaled and kept in localStorage.
+// Clicking the button again removes it.
+
+let wall = null;
+try { wall = localStorage.getItem('beacon-wall'); } catch { /* private mode */ }
+function applyWall() {
+  root.classList.toggle('has-wall', !!wall);
+  root.style.setProperty('--wall', wall ? `url("${wall}")` : 'none');
+  $('wall-btn').title = wall ? 'Remove wallpaper' : 'Set wallpaper';
+}
+$('wall-btn').addEventListener('click', () => {
+  if (!wall) return $('wall-file').click();
+  wall = null;
+  try { localStorage.removeItem('beacon-wall'); } catch { /* ignore */ }
+  applyWall();
+});
+$('wall-file').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  // Downscale so the data URL fits in localStorage (~5MB).
+  const img = new Image();
+  img.src = URL.createObjectURL(file);
+  await img.decode();
+  const k = Math.min(1, 2560 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * k);
+  c.height = Math.round(img.height * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(img.src);
+  wall = c.toDataURL('image/jpeg', 0.85);
+  try { localStorage.setItem('beacon-wall', wall); } catch { /* too big: session only */ }
+  applyWall();
+});
+applyWall();
+
 // ── fetch loop ──────────────────────────────────────────────────────────────
 
 async function refresh() {

@@ -126,6 +126,14 @@ input::placeholder { color: var(--nk-faint); }
 	-webkit-font-smoothing: antialiased;
 }
 
+/* User wallpaper: a fixed layer behind everything (background-attachment:
+ * fixed is broken on iOS). */
+#root.has-wall { background: transparent; }
+#root.has-wall::before {
+	content: ''; position: fixed; inset: 0; z-index: -1;
+	background: var(--wall) center / cover no-repeat;
+}
+
 #verdict-bar { height: 3px; width: 100%; background: var(--nk-success); }
 #verdict-bar.v-warn { background: var(--nk-warning); }
 #verdict-bar.v-fail { background: var(--nk-danger); }
@@ -137,14 +145,14 @@ input::placeholder { color: var(--nk-faint); }
 	padding: 20px max(22px, env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
 }
 
-#theme-btn {
+.icon-btn {
 	display: flex; align-items: center; justify-content: center;
 	flex: none; width: 50px;
 	border-radius: var(--nk-radius-lg);
 	background: var(--nk-card); border: 1px solid var(--nk-line);
 	box-shadow: var(--nk-shadow-sm); color: var(--nk-ink-soft); cursor: pointer;
 }
-#theme-btn:hover { border-color: var(--nk-green); color: var(--nk-green); }
+.icon-btn:hover { border-color: var(--nk-green); color: var(--nk-green); }
 
 /* ── Banner (fetch failure) ────────────────────────────────────────────── */
 .banner {

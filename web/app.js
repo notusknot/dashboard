@@ -67,15 +67,15 @@ function metricHTML(label, v, now) {
   if (v !== null && typeof v === 'object' && v.t) {
     switch (v.t) {
       case 'stat':
-        return `<div class="m-stat"><div class="m-eyebrow nk-mono">${esc(label)}</div>
-          <div class="m-stat-row"><span class="m-stat-val nk-mono">${esc(v.value)}</span>${v.unit ? `<span class="m-stat-unit nk-mono">${esc(v.unit)}</span>` : ''}</div></div>`;
+        return `<div class="m-stat"><div class="m-eyebrow mono">${esc(label)}</div>
+          <div class="m-stat-row"><span class="m-stat-val mono">${esc(v.value)}</span>${v.unit ? `<span class="m-stat-unit mono">${esc(v.unit)}</span>` : ''}</div></div>`;
       case 'bar': {
         const max = Number(v.max) || 100;
         const pct = Math.min(100, Math.round((Number(v.value) / max) * 1000) / 10);
         let cls = '';
         if (v.critAt != null && Number(v.value) >= Number(v.critAt)) cls = 'crit';
         else if (v.warnAt != null && Number(v.value) >= Number(v.warnAt)) cls = 'warn';
-        return `<div class="m-bar"><div class="m-bar-head"><span class="m-bar-label">${esc(label)}</span><span class="m-bar-val nk-mono">${esc(v.valueLabel ?? pct + '%')}</span></div>
+        return `<div class="m-bar"><div class="m-bar-head"><span class="m-bar-label">${esc(label)}</span><span class="m-bar-val mono">${esc(v.valueLabel ?? pct + '%')}</span></div>
           <div class="m-bar-track"><div class="m-bar-fill ${cls}" style="width:${pct}%"></div></div></div>`;
       }
       case 'age': {
@@ -83,7 +83,7 @@ function metricHTML(label, v, now) {
         let cls = '';
         if (v.critAfterMs != null && age >= Number(v.critAfterMs)) cls = 'crit';
         else if (v.warnAfterMs != null && age >= Number(v.warnAfterMs)) cls = 'warn';
-        return `<div class="m-age"><span class="m-eyebrow nk-mono">${esc(label)}</span><span class="m-age-val nk-mono ${cls}">${fmtAge(age)}</span></div>`;
+        return `<div class="m-age"><span class="m-eyebrow mono">${esc(label)}</span><span class="m-age-val mono ${cls}">${fmtAge(age)}</span></div>`;
       }
       case 'spark': {
         const pts = (v.points || []).map(Number);
@@ -93,16 +93,16 @@ function metricHTML(label, v, now) {
           const y = 26 - ((p - mn) / rng) * 22;
           return x.toFixed(1) + ',' + y.toFixed(1);
         }).join(' ');
-        return `<div class="m-spark"><div class="m-spark-head"><span class="m-eyebrow nk-mono">${esc(label)}</span><span class="m-spark-val nk-mono">${esc(v.value ?? '')}${esc(v.unit ?? '')}</span></div>
-          <svg viewBox="0 0 100 28" preserveAspectRatio="none"><polyline points="${pstr}" fill="none" stroke="var(--nk-data-3)" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></polyline></svg></div>`;
+        return `<div class="m-spark"><div class="m-spark-head"><span class="m-eyebrow mono">${esc(label)}</span><span class="m-spark-val mono">${esc(v.value ?? '')}${esc(v.unit ?? '')}</span></div>
+          <svg viewBox="0 0 100 28" preserveAspectRatio="none"><polyline points="${pstr}" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></polyline></svg></div>`;
       }
       case 'pill':
-        return `<div class="m-pill"><span class="m-kv-label">${esc(label)}</span><span class="m-pill-badge nk-mono ${esc(v.kind ?? 'idle')}">${esc(v.value)}</span></div>`;
+        return `<div class="m-pill"><span class="m-kv-label">${esc(label)}</span><span class="m-pill-badge mono ${esc(v.kind ?? 'idle')}">${esc(v.value)}</span></div>`;
       default:
         v = v.value ?? JSON.stringify(v);
     }
   }
-  return `<div class="m-kv"><span class="m-kv-label">${esc(label)}</span><span class="m-kv-val nk-mono">${esc(v)}</span></div>`;
+  return `<div class="m-kv"><span class="m-kv-label">${esc(label)}</span><span class="m-kv-val mono">${esc(v)}</span></div>`;
 }
 
 function feedHTML(items, now) {
@@ -110,8 +110,8 @@ function feedHTML(items, now) {
   const rows = items.map((it) => `<div class="feed-row">
     <span class="feed-dot ${sev(it.priority ?? 3)}"></span>
     <span class="feed-text" title="${esc(it.message ?? '')}">${esc(it.title || it.message || '')}</span>
-    <span class="feed-time nk-mono">${fmtAge(now - Date.parse(it.time))}</span></div>`).join('');
-  return `<div class="feed"><div class="m-eyebrow nk-mono">latest</div>${rows}</div>`;
+    <span class="feed-time mono">${fmtAge(now - Date.parse(it.time))}</span></div>`).join('');
+  return `<div class="feed"><div class="m-eyebrow mono">latest</div>${rows}</div>`;
 }
 
 // ── card ────────────────────────────────────────────────────────────────────
@@ -120,8 +120,8 @@ function cardHTML(e, now) {
   const v = visual(e);
   const stale = e.stale && v !== 'loading';
   const chip = stale && v === 'ok'
-    ? '<span class="card-status st-stale nk-mono">STALE</span>'
-    : `<span class="card-status st-${v} nk-mono">${LABEL[v]}</span>`;
+    ? '<span class="card-status st-stale mono">STALE</span>'
+    : `<span class="card-status st-${v} mono">${LABEL[v]}</span>`;
 
   let body = '';
   if (v === 'loading') {
@@ -130,7 +130,7 @@ function cardHTML(e, now) {
   } else if (v === 'down') {
     body = `<div class="down-block">${svgUse('#i-down', 27, 1.6)}
       <div class="down-title">Known down</div>
-      <div class="down-text nk-mono">${esc(e.error || 'host unreachable')}</div></div>`;
+      <div class="down-text mono">${esc(e.error || 'host unreachable')}</div></div>`;
   } else {
     const alert = v === 'fail' && e.error
       ? `<div class="card-alert">${svgUse('#i-alert', 15, 1.8)}<span>${esc(e.error.split('\n')[0])}</span></div>` : '';
@@ -161,13 +161,13 @@ function cardHTML(e, now) {
           <span class="card-ico">${svgUse(iconOf(e), 17)}</span>
           <div class="card-titles">
             <div class="card-title">${esc(e.title)}</div>
-            <div class="card-sub nk-mono">${esc(e.subtitle || e.type || '')}</div>
+            <div class="card-sub mono">${esc(e.subtitle || e.type || '')}</div>
           </div>
         </div>
         ${chip}
       </div>
       ${body}
-      <div class="card-foot">${links}<div class="card-updated nk-mono">${updated}</div></div>
+      <div class="card-foot">${links}<div class="card-updated mono">${updated}</div></div>
     </div>
   </article>`;
 }
@@ -192,7 +192,7 @@ function render() {
       : e.stale ? fmtShort(now - Date.parse(e.updatedAt)) + ' stale'
       : fmtShort(now - Date.parse(e.updatedAt));
     const tag = e.url && e.url !== '#' ? `a href="${esc(e.url)}" target="_blank" rel="noreferrer"` : 'span';
-    return `<${tag} class="pill"><span class="dot ${dot}"></span><span class="pill-title nk-mono">${esc(e.title)}</span><span class="pill-val nk-mono">${esc(val)}</span></${tag.split(' ')[0]}>`;
+    return `<${tag} class="pill"><span class="dot ${dot}"></span><span class="pill-title mono">${esc(e.title)}</span><span class="pill-val mono">${esc(val)}</span></${tag.split(' ')[0]}>`;
   }).join('');
 
   // card grid (stable sort keeps config order within a rank)
@@ -236,11 +236,11 @@ function renderResults() {
     ? `<div class="result-row${i === activeIndex ? ' active' : ''}" data-i="${i}">
         <span class="result-ico search">${svgUse('#i-search', 15)}</span>
         <div class="result-label">Search ${esc(en ? en.name : '')} for “${esc(query.trim())}”</div>
-        <span class="result-hint nk-mono">Search ↵</span></div>`
+        <span class="result-hint mono">Search ↵</span></div>`
     : `<div class="result-row${i === activeIndex ? ' active' : ''}" data-i="${i}">
         <span class="result-ico">${svgUse(r.icon, 15)}</span>
-        <div class="result-main"><div class="result-title">${esc(r.title)}</div><div class="result-sub nk-mono">${esc(r.sub)}</div></div>
-        <span class="result-hint nk-mono">Open ↵</span></div>`).join('');
+        <div class="result-main"><div class="result-title">${esc(r.title)}</div><div class="result-sub mono">${esc(r.sub)}</div></div>
+        <span class="result-hint mono">Open ↵</span></div>`).join('');
 }
 
 function activate(i) {
@@ -295,13 +295,12 @@ let theme = (() => {
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 })();
 function applyTheme() {
-  root.dataset.theme = theme;
+  const html = document.documentElement;
+  html.dataset.theme = theme;
   $('theme-icon').setAttribute('href', theme === 'dark' ? '#i-sun' : '#i-moon');
-  // Keep <html>, the standalone overscroll area, and the iOS status bar in sync.
-  const bg = theme === 'dark' ? '#0d1a15' : '#f4f2ec';
-  document.documentElement.dataset.theme = theme;
-  document.documentElement.style.background = bg;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
+  // Keep the browser/iOS status bar in sync with the theme's page background.
+  document.querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', getComputedStyle(html).getPropertyValue('--bg').trim());
 }
 $('theme-btn').addEventListener('click', () => {
   theme = theme === 'dark' ? 'light' : 'dark';

@@ -4,6 +4,6 @@ package web
 
 import "embed"
 
-//go:embed index.html style.css app.js sw.js manifest.webmanifest fonts
+//go:embed index.html theme.css style.css app.js sw.js manifest.webmanifest fonts
 //go:embed icon.svg apple-touch-icon.png icon-192.png icon-512.png
 var FS embed.FS

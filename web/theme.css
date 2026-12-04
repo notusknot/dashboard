@@ -1,0 +1,73 @@
+/* beacon theme — Folio (see FOLIO.md).
+ *
+ * Every design decision lives here as a custom property; style.css only
+ * references these tokens and never hard-codes a colour, font or size.
+ * To change the theme, edit (or replace) this file.
+ *
+ * The page background is also mirrored in manifest.webmanifest
+ * (background_color/theme_color), which cannot read CSS. */
+
+@font-face {
+	font-family: 'Departure Mono';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: local('Departure Mono'), url('fonts/departure-mono.woff2') format('woff2');
+}
+
+:root {
+	color-scheme: light;
+
+	/* Palette (FOLIO.md "Colors") */
+	--bg: #f5f2ea;        /* page background */
+	--text: #292824;      /* main text */
+	--text-2: #59564f;    /* secondary text, input borders */
+	--panel: #e8e3d8;     /* panel and input background */
+	--rule: #8b8578;      /* dividers and panel borders */
+	--hover: #ddd7ca;     /* hover background */
+	--select: #ddd7ca;    /* selection / current item background */
+	--accent: #a63717;    /* focus, caret, current item, errors */
+	--on-accent: #fffaf2; /* text on accent */
+
+	/* Status roles: what each health state is drawn with. Folio keeps orange
+	 * for problems, so healthy stays quiet. */
+	--ok: var(--text-2);
+	--warn: var(--accent);
+	--fail: var(--accent);
+	--idle: var(--text-2);
+
+	/* Type */
+	--font-label: 'Departure Mono', ui-monospace, monospace; /* headings, labels */
+	--font-code: 'Iosevka', 'Iosevka Nerd Font', ui-monospace, monospace;
+	--font-prose: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--text-sm: 11px;  /* dense meta (Departure Mono's native pixel size) */
+	--text-md: 14px;  /* labels */
+	--text-lg: 16px;  /* body */
+	--text-xl: 24px;  /* headings, big numbers */
+	--leading: 1.6;
+
+	/* Space and shape */
+	--space-1: 8px;   /* closely related items */
+	--space-2: 16px;  /* inside panels */
+	--space-3: 32px;  /* between sections */
+	--gutter: 16px;   /* side gutter, small screens */
+	--line: 1px;      /* rules and borders */
+	--edge: 2px;      /* current-item edge, focus outline */
+}
+
+@media (min-width: 720px) {
+	:root { --gutter: 32px; }
+}
+
+[data-theme='dark'] {
+	color-scheme: dark;
+	--bg: #0d0d0c;
+	--text: #dedbd2;
+	--text-2: #aaa79f;
+	--panel: #242423;
+	--rule: #383835;
+	--hover: #30302e;
+	--select: #383835;
+	--accent: #ff6338;
+	--on-accent: #0d0d0c;
+}

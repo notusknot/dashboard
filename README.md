@@ -317,5 +317,9 @@ One third-party Go module: **`github.com/BurntSushi/toml`** (vendored,
 NixOS module generates through `pkgs.formats.toml`; a hand-rolled parser
 would be the riskiest code in the project. Everything else is stdlib.
 
-The frontend has zero dependencies; Archivo and JetBrains Mono (latin,
-variable weight) are embedded in the binary.
+The frontend has zero dependencies; Departure Mono (MIT) is embedded in the
+binary.
+
+The look is the Folio design system (`FOLIO.md`). Every colour, font and size
+is a token in `web/theme.css`; `web/style.css` only references tokens, so a
+new theme is a change to that one file.

@@ -38,7 +38,7 @@ button { font: inherit; color: inherit; }
 .wrap {
 	max-width: 1320px; margin: 0 auto;
 	/* Respect the notch/rounded corners/home indicator in standalone mode. */
-	padding: var(--space-2) max(var(--gutter), env(safe-area-inset-right))
+	padding: var(--gutter) max(var(--gutter), env(safe-area-inset-right))
 		calc(var(--space-3) + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
 }
 
@@ -51,7 +51,7 @@ button { font: inherit; color: inherit; }
 /* Current item: selection background plus an accent edge. */
 .eng.on, .result-row.active { background: var(--select); box-shadow: inset var(--edge) 0 var(--accent); }
 
-.icon-btn { display: flex; align-items: center; justify-content: center; flex: none; width: 50px; }
+.icon-btn { display: flex; align-items: center; justify-content: center; flex: none; width: 56px; }
 
 /* ── Banner (fetch failure) ────────────────────────────────────────────── */
 .banner {
@@ -67,21 +67,22 @@ button { font: inherit; color: inherit; }
 .cmd-wrap { position: relative; flex: 1; min-width: 0; }
 .cmd {
 	display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-1);
-	padding: 0 var(--space-1) 0 var(--space-2);
+	padding: 0 var(--space-1) 0 var(--pad);
 	border-color: var(--text-2); color: var(--text-2);
 }
 .cmd:focus-within { outline: var(--edge) solid var(--accent); outline-offset: var(--edge); }
 .cmd input {
 	flex: 1 1 10rem; min-width: 0; border: none; outline: none; background: transparent;
 	font: inherit; color: var(--text); caret-color: var(--accent);
-	padding: 12px 0;
+	padding: 14px 0;
 }
 .cmd input::placeholder { color: var(--text-2); }
 #engines { display: flex; gap: 4px; flex: none; padding-bottom: 4px; }
 #engines:empty { display: none; }
-.eng { padding: 2px var(--space-1); font-family: var(--font-label); font-size: var(--text-sm); }
+.eng { padding: 4px 10px; font-family: var(--font-label); font-size: var(--text-sm); }
 .kbd { flex: none; font-size: var(--text-sm); border: var(--line) solid var(--rule); padding: 0 6px; }
-@media (pointer: coarse) { .kbd { display: none; } }
+/* Touch devices: no keyboard shortcut, and search uses the first engine. */
+@media (pointer: coarse) { .kbd, #engines { display: none; } }
 
 .results { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 20; }
 .results[hidden] { display: none; }
@@ -93,9 +94,9 @@ button { font: inherit; color: inherit; }
 
 /* ── Health strip ──────────────────────────────────────────────────────── */
 .pills { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-2); }
-.pill { display: inline-flex; align-items: center; gap: var(--space-1); padding: 2px var(--space-1); font-size: var(--text-sm); }
+.pill { display: inline-flex; align-items: center; gap: var(--space-1); padding: 6px 12px; font-size: var(--text-md); }
 .pill-val { color: var(--text-2); }
-.dot { width: 8px; height: 8px; flex: none; }
+.dot { width: 10px; height: 10px; flex: none; }
 .d-ok { background: var(--ok); }
 .d-warn, .d-stale { border: var(--edge) solid var(--warn); box-sizing: border-box; }
 .d-fail { background: var(--fail); }
@@ -111,7 +112,7 @@ button { font: inherit; color: inherit; }
 .card.v-fail .card-bar { background: var(--fail); }
 .card.v-down { border-style: dashed; color: var(--text-2); }
 
-.card-body { display: flex; flex-direction: column; flex: 1; gap: var(--space-1); padding: var(--space-2); }
+.card-body { display: flex; flex-direction: column; flex: 1; gap: var(--space-1); padding: var(--pad); }
 .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-1); }
 .card-id { display: flex; align-items: center; gap: var(--space-1); min-width: 0; flex: 1; }
 .card-ico { display: flex; color: var(--text-2); flex: none; }

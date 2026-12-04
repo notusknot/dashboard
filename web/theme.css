@@ -40,23 +40,24 @@
 	--font-label: 'Departure Mono', ui-monospace, monospace; /* headings, labels */
 	--font-code: 'Iosevka', 'Iosevka Nerd Font', ui-monospace, monospace;
 	--font-prose: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-	--text-sm: 11px;  /* dense meta (Departure Mono's native pixel size) */
-	--text-md: 14px;  /* labels */
-	--text-lg: 16px;  /* body */
-	--text-xl: 24px;  /* headings, big numbers */
+	--text-sm: 12px;  /* dense meta */
+	--text-md: 15px;  /* labels */
+	--text-lg: 17px;  /* body */
+	--text-xl: 26px;  /* headings, big numbers */
 	--leading: 1.6;
 
 	/* Space and shape */
 	--space-1: 8px;   /* closely related items */
 	--space-2: 16px;  /* inside panels */
 	--space-3: 32px;  /* between sections */
-	--gutter: 16px;   /* side gutter, small screens */
-	--line: 1px;      /* rules and borders */
-	--edge: 2px;      /* current-item edge, focus outline */
+	--gutter: 12px;   /* side gutter, small screens */
+	--pad: 20px;      /* inside panels and cards */
+	--line: 2px;      /* rules and borders */
+	--edge: 3px;      /* current-item edge, focus outline */
 }
 
 @media (min-width: 720px) {
-	:root { --gutter: 32px; }
+	:root { --gutter: 24px; }
 }
 
 [data-theme='dark'] {

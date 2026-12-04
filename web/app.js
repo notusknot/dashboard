@@ -128,12 +128,12 @@ function cardHTML(e, now) {
     body = `<div class="shim-rows"><div class="shim" style="height:30px;width:52%"></div>
       <div class="shim" style="height:13px;width:100%"></div><div class="shim" style="height:13px;width:78%"></div></div>`;
   } else if (v === 'down') {
-    body = `<div class="down-block">${svgUse('#i-down', 27, 1.6)}
+    body = `<div class="down-block">${svgUse('#i-down', 32, 1.6)}
       <div class="down-title">Known down</div>
       <div class="down-text mono">${esc(e.error || 'host unreachable')}</div></div>`;
   } else {
     const alert = v === 'fail' && e.error
-      ? `<div class="card-alert">${svgUse('#i-alert', 15, 1.8)}<span>${esc(e.error.split('\n')[0])}</span></div>` : '';
+      ? `<div class="card-alert">${svgUse('#i-alert', 18, 1.8)}<span>${esc(e.error.split('\n')[0])}</span></div>` : '';
     const summary = e.summary && e.summary !== e.error
       ? `<div class="card-summary">${esc(e.summary)}</div>` : '';
     const metrics = Object.entries(e.metrics || {}).sort(([a], [b]) => a.localeCompare(b))
@@ -143,7 +143,7 @@ function cardHTML(e, now) {
   }
 
   const links = e.url && e.url !== '#'
-    ? `<div class="card-links"><a href="${esc(e.url)}" target="_blank" rel="noreferrer"><span>Open</span>${svgUse('#i-external', 12, 1.8)}</a></div>` : '';
+    ? `<div class="card-links"><a href="${esc(e.url)}" target="_blank" rel="noreferrer"><span>Open</span>${svgUse('#i-external', 15, 1.8)}</a></div>` : '';
   let updated;
   if (v === 'loading') updated = 'refreshing…';
   else if (v === 'down') updated = 'last seen ' + fmtAge(now - Date.parse(e.updatedAt));
@@ -158,7 +158,7 @@ function cardHTML(e, now) {
     <div class="card-body">
       <div class="card-head">
         <div class="card-id">
-          <span class="card-ico">${svgUse(iconOf(e), 17)}</span>
+          <span class="card-ico">${svgUse(iconOf(e), 22)}</span>
           <div class="card-titles">
             <div class="card-title">${esc(e.title)}</div>
             <div class="card-sub mono">${esc(e.subtitle || e.type || '')}</div>
@@ -234,11 +234,11 @@ function renderResults() {
   const en = (data.engines || [])[engineIdx];
   box.innerHTML = rows.map((r, i) => r.search
     ? `<div class="result-row${i === activeIndex ? ' active' : ''}" data-i="${i}">
-        <span class="result-ico search">${svgUse('#i-search', 15)}</span>
+        <span class="result-ico search">${svgUse('#i-search', 18)}</span>
         <div class="result-label">Search ${esc(en ? en.name : '')} for “${esc(query.trim())}”</div>
         <span class="result-hint mono">Search ↵</span></div>`
     : `<div class="result-row${i === activeIndex ? ' active' : ''}" data-i="${i}">
-        <span class="result-ico">${svgUse(r.icon, 15)}</span>
+        <span class="result-ico">${svgUse(r.icon, 18)}</span>
         <div class="result-main"><div class="result-title">${esc(r.title)}</div><div class="result-sub mono">${esc(r.sub)}</div></div>
         <span class="result-hint mono">Open ↵</span></div>`).join('');
 }

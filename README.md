@@ -117,7 +117,7 @@ Helpers you get for free: `reqString`/`optString`/`optInt`/`optFloat`/
 ## Config reference
 
 Global (`[server]`): `listen`, `staleAfter`, `refreshSeconds`, `hostLabel`.
-Optional `[[links]]` (quick-launch row: `label`, `url`, `icon`) and
+Optional `[[links]]` (searchable from the command bar: `label`, `url`, `icon`) and
 `[[engines]]` (command-bar web search: `name`, `url` prefix).
 
 Common provider keys: `id` (unique, required), `type` (required), `title`,

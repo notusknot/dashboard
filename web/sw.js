@@ -1,7 +1,7 @@
 // beacon service worker — makes the app launch instantly and survive going
 // offline (falling back to the last-cached shell + localStorage snapshot).
 // Bump CACHE to force clients onto a new shell after a deploy.
-const CACHE = 'beacon-v1';
+const CACHE = 'beacon-v2';
 const SHELL = [
   '/', '/style.css', '/app.js', '/manifest.webmanifest',
   '/icon.svg', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png',

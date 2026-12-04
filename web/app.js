@@ -178,27 +178,10 @@ function render() {
   const now = Date.now();
   const es = (data && data.providers) || [];
 
-  // verdict
+  // status strip
   const nFail = es.filter((e) => visual(e) === 'fail').length;
-  const nWarn = es.filter((e) => visual(e) === 'warn').length;
-  const nStale = es.filter((e) => e.stale && visual(e) !== 'fail' && visual(e) !== 'warn').length;
-  let cls, label, detail;
-  if (!data) {
-    cls = 'v-none'; label = 'no data'; detail = failed ? 'server unreachable' : '';
-  } else if (nFail) {
-    cls = 'v-fail'; label = 'Attention needed';
-    detail = [`${nFail} failed`, nWarn && `${nWarn} warning${nWarn === 1 ? '' : 's'}`, nStale && `${nStale} stale`].filter(Boolean).join(' · ');
-  } else if (nWarn + nStale) {
-    cls = 'v-warn'; label = 'Check soon';
-    detail = [nWarn && `${nWarn} warning${nWarn === 1 ? '' : 's'}`, nStale && `${nStale} stale`].filter(Boolean).join(' · ');
-  } else {
-    cls = 'v-ok'; label = 'All clear'; detail = `${es.length} services healthy`;
-  }
-  $('verdict-bar').className = cls === 'v-ok' ? '' : cls;
-  $('verdict').className = 'verdict ' + cls;
-  $('verdict-label').textContent = label;
-  $('verdict-detail').textContent = detail;
-  $('host').textContent = (data && data.hostLabel) || '';
+  const nWarn = es.filter((e) => visual(e) === 'warn' || (e.stale && visual(e) !== 'fail')).length;
+  $('verdict-bar').className = !data ? 'v-none' : nFail ? 'v-fail' : nWarn ? 'v-warn' : '';
   $('banner').hidden = !failed;
 
   // health strip pills
@@ -211,12 +194,6 @@ function render() {
     const tag = e.url && e.url !== '#' ? `a href="${esc(e.url)}" target="_blank" rel="noreferrer"` : 'span';
     return `<${tag} class="pill"><span class="dot ${dot}"></span><span class="pill-title nk-mono">${esc(e.title)}</span><span class="pill-val nk-mono">${esc(val)}</span></${tag.split(' ')[0]}>`;
   }).join('');
-
-  // quick launch
-  const links = (data && data.links) || [];
-  $('quick').hidden = !links.length;
-  $('quick-links').innerHTML = links.map((l) =>
-    `<a href="${esc(l.url)}" target="_blank" rel="noreferrer" title="${esc(l.label)}">${svgUse('#i-' + (l.icon || 'external'), 16)}<span>${esc(l.label)}</span></a>`).join('');
 
   // card grid (stable sort keeps config order within a rank)
   $('grid').innerHTML = [...es].sort((a, b) => rank(a) - rank(b)).map((e) => cardHTML(e, now)).join('');

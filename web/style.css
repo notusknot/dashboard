@@ -95,12 +95,10 @@ button { font: inherit; color: inherit; }
 /* ── Health strip ──────────────────────────────────────────────────────── */
 .pills { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-2); }
 .pill { display: inline-flex; align-items: center; gap: var(--space-1); padding: 6px 12px; font-size: var(--text-md); }
-.pill-val { color: var(--text-2); }
-.dot { width: 10px; height: 10px; flex: none; }
-.d-ok { background: var(--ok); }
-.d-warn, .d-stale { border: var(--edge) solid var(--warn); box-sizing: border-box; }
-.d-fail { background: var(--fail); }
-.d-down, .d-loading { border: var(--line) solid var(--idle); box-sizing: border-box; }
+.dot { width: 10px; height: 10px; flex: none; box-sizing: border-box; }
+.d-up { background: var(--up); }
+.d-down { background: var(--down); }
+.d-wait { border: var(--line) solid var(--idle); }
 
 /* ── Cards ─────────────────────────────────────────────────────────────── */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(288px, 1fr)); gap: var(--space-1); }

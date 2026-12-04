@@ -1,10 +1,10 @@
 # Service auto-discovery for beacon. Reads the rest of the NixOS config and
-# turns each enabled, known service into a launch link and an http-health card,
-# so beacon tracks your services without hand-listing their ports.
+# turns each enabled, known service into a link with an up/down check, so
+# beacon tracks your services without hand-listing their ports.
 #
 # Imported by module.nix as:
 #   import ./discovery.nix { inherit config lib; cfg = cfg.discover; }
-# where `cfg` is `config.services.beacon.discover`. Returns { links; providers; }.
+# where `cfg` is `config.services.beacon.discover`. Returns { links; }.
 { config, lib, cfg }:
 
 let
@@ -55,25 +55,20 @@ let
   # Browser-facing URL: the service's reverse-proxy subdomain, unless overridden.
   urlOf = e: e.linkUrl or "${cfg.scheme}://${e.subdomain or e.key}.${cfg.domain}";
 
-  linkOf = e: { label = e.title or e.key; url = urlOf e; icon = e.icon or "external"; };
-
-  # Liveness card. Health dials the local port by default (proxy- and
-  # auth-independent); an explicit healthUrl, `healthTarget = "link"`, or a
-  # port-less entry checks the public URL instead.
-  providerOf = e: {
-    id = e.key;
-    type = "http-health";
-    title = e.title or e.key;
-    icon = e.icon or "globe";
-    link = urlOf e;
-    interval = cfg.interval;
+  # Each discovered service becomes a link with an up/down dot. The check dials
+  # the local port by default (proxy- and auth-independent); an explicit
+  # healthUrl, `healthTarget = "link"`, or a port-less entry checks the public
+  # URL instead.
+  linkOf = e: {
+    label = e.title or e.key;
+    url = urlOf e;
+    icon = e.icon or "external";
   } // (
-    if e ? healthUrl then { url = e.healthUrl; }
-    else if cfg.healthTarget == "link" || !(e ? port) then { url = urlOf e; }
-    else { address = "127.0.0.1:${toString e.port}"; }
+    if e ? healthUrl then { check = e.healthUrl; }
+    else if cfg.healthTarget == "link" || !(e ? port) then { }
+    else { check = "127.0.0.1:${toString e.port}"; }
   );
 in
 {
   links = map linkOf active;
-  providers = map providerOf active;
 }

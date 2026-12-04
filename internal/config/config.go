@@ -12,11 +12,36 @@ import (
 	"beacon/internal/provider"
 )
 
-// Link is a quick-launch entry shown below the command bar.
+// Link is an app shown in the top strip with an up/down dot. Check, if set,
+// is what gets probed instead of URL: another URL, or a "host:port" to dial.
 type Link struct {
-	Label string `toml:"label" json:"label"`
-	URL   string `toml:"url" json:"url"`
-	Icon  string `toml:"icon" json:"icon,omitempty"`
+	Label string `toml:"label"`
+	URL   string `toml:"url"`
+	Icon  string `toml:"icon"`
+	Check string `toml:"check"`
+}
+
+// LinkChecks turns each link into an http-health check polled once a minute.
+// Any HTTP answer below 500 counts as up, so login pages and redirects are
+// fine; only a 5xx or no answer at all is down.
+func LinkChecks(links []Link) []provider.Config {
+	out := make([]provider.Config, len(links))
+	for i, l := range links {
+		target := l.URL
+		if l.Check != "" {
+			target = l.Check
+		}
+		opts := map[string]any{"expectStatus": int64(0), "url": target}
+		if !strings.Contains(target, "://") {
+			opts = map[string]any{"address": target}
+		}
+		out[i] = provider.Config{
+			ID: fmt.Sprintf("link-%d", i), Type: "http-health",
+			Title: l.Label, URL: l.URL, Icon: l.Icon,
+			Interval: time.Minute, Options: opts,
+		}
+	}
+	return out
 }
 
 // Engine is a web search engine for the command bar. URL is a prefix the
@@ -88,6 +113,11 @@ func Load(path string) (File, error) {
 			return f, fmt.Errorf("server.staleAfter: %w", err)
 		}
 		f.StaleAfter = d
+	}
+	for i, l := range raw.Links {
+		if l.Label == "" || l.URL == "" {
+			return f, fmt.Errorf("links[%d]: label and url are required", i)
+		}
 	}
 	f.Links = raw.Links
 	f.Engines = raw.Engines

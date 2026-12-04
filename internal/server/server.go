@@ -18,13 +18,15 @@ func init() {
 	mime.AddExtensionType(".webmanifest", "application/manifest+json")
 }
 
-// Source supplies the latest provider entries; the Runner in live mode, a
-// fabricated set in --demo mode.
+// Source supplies the latest entries; a Runner in live mode, a fabricated set
+// in --demo mode.
 type Source interface {
 	Snapshot() []provider.Entry
 }
 
-func New(src Source, cfg config.File) http.Handler {
+// New serves providers (the cards) and links (the top strip, each with its
+// own up/down check).
+func New(providers, links Source, cfg config.File) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -33,9 +35,9 @@ func New(src Source, cfg config.File) http.Handler {
 			"generatedAt":    time.Now(),
 			"refreshSeconds": cfg.RefreshSeconds,
 			"hostLabel":      cfg.HostLabel,
-			"links":          cfg.Links,
+			"links":          links.Snapshot(),
 			"engines":        cfg.Engines,
-			"providers":      src.Snapshot(),
+			"providers":      providers.Snapshot(),
 		})
 	})
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {

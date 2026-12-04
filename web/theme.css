@@ -35,6 +35,8 @@
 	--warn: var(--accent);
 	--fail: var(--accent);
 	--idle: var(--text-2);
+	--up: #3f7d3a;        /* link reachable */
+	--down: #c0281c;      /* link unreachable */
 
 	/* Type */
 	--font-label: 'Departure Mono', ui-monospace, monospace; /* headings, labels */
@@ -71,4 +73,6 @@
 	--select: #383835;
 	--accent: #ff6338;
 	--on-accent: #0d0d0c;
+	--up: #6cc35f;
+	--down: #ff4d4d;
 }

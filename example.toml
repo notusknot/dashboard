@@ -16,7 +16,10 @@ refreshSeconds = 30
 # Small label in the header, e.g. "tailnet · start.ts.net".
 hostLabel = "tailnet · start.ts.net"
 
-# ── Quick-launch links (optional) ─────────────────────────────────────────
+# ── Links (optional) ──────────────────────────────────────────────────────
+# Your apps, shown under the search bar with a green/red up/down dot (checked
+# every minute; any HTTP answer below 500 is up). Optional `check` probes
+# something else: another URL, or a "host:port" to dial.
 # Icons: shield filter sync hdd bell image activity cpu globe search
 #        terminal book music mail home file external
 [[links]]
@@ -28,6 +31,7 @@ icon = "activity"
 label = "Immich"
 url = "https://immich.your-tailnet.ts.net"
 icon = "image"
+check = "127.0.0.1:2283"
 
 # ── Command-bar search engines (optional) ─────────────────────────────────
 # The query is URL-encoded and appended to `url`.

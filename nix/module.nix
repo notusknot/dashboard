@@ -8,7 +8,7 @@ let
   settingsFormat = pkgs.formats.toml { };
   configFile = settingsFormat.generate "beacon.toml" cfg.settings;
 
-  # Links + http-health providers discovered from the rest of the NixOS config.
+  # Checked links discovered from the rest of the NixOS config.
   # Lazy — only forced when discovery is enabled in the config block below.
   discovered = import ./discovery.nix { inherit config lib; cfg = cfg.discover; };
 in
@@ -99,9 +99,9 @@ in
     discover = {
       enable = lib.mkEnableOption ''
         auto-discovery: read enabled services from the rest of your NixOS
-        config and add a launch link plus an http-health liveness card for
-        each known one, so beacon tracks your services without hand-listing
-        them. Discovered entries are appended to {option}`settings`'';
+        config and add a link with an up/down check for each known one, so
+        beacon tracks your services without hand-listing them. Discovered
+        links are appended to {option}`settings`'';
 
       domain = lib.mkOption {
         type = lib.types.str;
@@ -120,17 +120,11 @@ in
         description = "URL scheme for discovered service links.";
       };
 
-      interval = lib.mkOption {
-        type = lib.types.str;
-        default = "1m";
-        description = "Poll interval for the generated http-health cards.";
-      };
-
       healthTarget = lib.mkOption {
         type = lib.types.enum [ "local" "link" ];
         default = "local";
         description = ''
-          Where a generated health check connects. `local` dials
+          Where a discovered link's up/down check connects. `local` dials
           `127.0.0.1:<port>` on this host — robust, and independent of the
           reverse proxy or any login redirect. `link` checks the public
           `<scheme>://<subdomain>.<domain>` URL instead.
@@ -156,7 +150,7 @@ in
         description = ''
           Extra catalog entries for services beacon doesn't ship, or
           third-party modules. Same shape as the built-in catalog: `key`
-          (required — the provider id and default subdomain), `title`,
+          (required — the default subdomain), `title`,
           `icon` (an existing dashboard icon name), `port` (for the local
           health check), and optional `enable` (default true), `subdomain`,
           `linkUrl`, `healthUrl`.
@@ -176,13 +170,11 @@ in
 
     networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall [ cfg.port ];
 
-    # Auto-discovery: append generated links/cards to the rendered config.
+    # Auto-discovery: append generated links to the rendered config.
     # mkAfter places them after any hand-written entries; the TOML list type
     # concatenates the definitions.
     services.beacon.settings.links =
       lib.mkIf cfg.discover.enable (lib.mkAfter discovered.links);
-    services.beacon.settings.providers =
-      lib.mkIf cfg.discover.enable (lib.mkAfter discovered.providers);
 
     systemd.services.beacon = {
       description = "beacon status dashboard";

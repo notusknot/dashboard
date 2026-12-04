@@ -117,11 +117,19 @@ Helpers you get for free: `reqString`/`optString`/`optInt`/`optFloat`/
 ## Config reference
 
 Global (`[server]`): `listen`, `staleAfter`, `refreshSeconds`, `hostLabel`.
-Optional `[[links]]` (searchable from the command bar: `label`, `url`, `icon`) and
-`[[engines]]` (command-bar web search: `name`, `url` prefix).
+Optional `[[links]]` and `[[engines]]` (command-bar web search: `name`, `url`
+prefix).
+
+There are two kinds of entry. **Links** (`label`, `url`, `icon`, optional
+`check`) are your apps: each one sits in the strip under the search bar with
+a green/red dot, checked every minute. Any HTTP answer below 500 is up (so a
+login page or redirect is fine); a 5xx or no answer is down. `check` probes
+something other than `url`: another URL, or a `host:port` to TCP-dial.
+**Providers** (below) are the cards; add one only for the things that need
+more than up/down.
 
 Common provider keys: `id` (unique, required), `type` (required), `title`,
-`subtitle`, `link` (card/pill outbound link; defaults to the provider's own
+`subtitle`, `link` (the card's outbound link; defaults to the provider's own
 `url` when it has one), `icon`, `interval` (default `1m`), `staleAfter`.
 
 | Type | Required | Optional |
@@ -134,7 +142,7 @@ Common provider keys: `id` (unique, required), `type` (required), `title`,
 | `openibex` | `url`, `apiTokenFile` | `formWarnBelow` (-30), `monotonyWarnAbove` (2.0) |
 | `http-json` | `url` | `headers`, `bearerTokenFile`, `statusFrom`, `summaryTemplate`, `metrics` |
 | `command` | `command` (argv list) | `parse` (`json`\|`regex`), `regex`, `statusFrom`, `summaryTemplate`, `metrics` |
-| `http-health` | `url` or `address` | `expectStatus` (200) |
+| `http-health` | `url` or `address` | `expectStatus` (200; `0` = any status below 500) |
 
 `statusFrom`: `path` plus either `equals` or any of `warnAbove`,
 `errorAbove`, `warnBelow`, `errorBelow`. Dotted paths index objects by key
@@ -217,8 +225,8 @@ restricted syscalls and address families. If you monitor mounts under
 ### Auto-discovery from your NixOS config
 
 Turn on `discover` and beacon reads the rest of your NixOS config at
-rebuild time: every known service you've enabled gets a launch link plus an
-`http-health` liveness card, with no duplicated ports to keep in sync. When
+rebuild time: every known service you've enabled gets a link with an up/down
+dot, with no duplicated ports to keep in sync. When
 you enable a new service and `nixos-rebuild`, it shows up automatically.
 
 ```nix
@@ -231,8 +239,8 @@ services.beacon = {
 
 Enabling `services.grafana` and `services.adguardhome` then yields links to
 `https://grafana.start.example.ts.net` / `https://adguard.start.example.ts.net`
-and two health cards. Discovered entries are **appended** to whatever you
-write by hand in `settings.links` / `settings.providers`.
+, each with its own up/down check. Discovered links are **appended** to
+whatever you write by hand in `settings.links`.
 
 How it works and its knobs:
 

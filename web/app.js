@@ -178,21 +178,19 @@ function render() {
   const now = Date.now();
   const es = (data && data.providers) || [];
 
-  // status strip
-  const nFail = es.filter((e) => visual(e) === 'fail').length;
+  const links = (data && data.links) || [];
+
+  // status strip (a down link counts as a failure)
+  const nFail = es.filter((e) => visual(e) === 'fail').length + links.filter((l) => l.status === 'error').length;
   const nWarn = es.filter((e) => visual(e) === 'warn' || (e.stale && visual(e) !== 'fail')).length;
   $('verdict-bar').className = !data ? 'v-none' : nFail ? 'v-fail' : nWarn ? 'v-warn' : '';
   $('banner').hidden = !failed;
 
-  // health strip pills
-  $('pills').innerHTML = es.map((e) => {
-    const v = visual(e);
-    const dot = e.stale && v === 'ok' ? 'd-stale' : 'd-' + v;
-    const val = v === 'loading' ? '…'
-      : e.stale ? fmtShort(now - Date.parse(e.updatedAt)) + ' stale'
-      : fmtShort(now - Date.parse(e.updatedAt));
-    const tag = e.url && e.url !== '#' ? `a href="${esc(e.url)}" target="_blank" rel="noreferrer"` : 'span';
-    return `<${tag} class="pill"><span class="dot ${dot}"></span><span class="pill-title mono">${esc(e.title)}</span><span class="pill-val mono">${esc(val)}</span></${tag.split(' ')[0]}>`;
+  // top strip: one pill per link with an up/down dot
+  $('pills').innerHTML = links.map((l) => {
+    const st = l.status === 'ok' && !l.stale ? 'up' : l.status === 'error' ? 'down' : 'wait';
+    const tip = st === 'up' ? 'up' : st === 'down' ? 'down: ' + (l.error || '') : 'checking…';
+    return `<a class="pill mono" href="${esc(l.url)}" target="_blank" rel="noreferrer" title="${esc(tip)}"><span class="dot d-${st}"></span>${esc(l.title)}</a>`;
   }).join('');
 
   // card grid (stable sort keeps config order within a rank)
@@ -218,9 +216,9 @@ function searchRows() {
     .slice(0, 5)
     .map((e) => ({ title: e.title, sub: e.subtitle || e.type, icon: iconOf(e), url: e.url }));
   const ls = ((data && data.links) || [])
-    .filter((l) => l.label.toLowerCase().includes(q))
+    .filter((l) => l.title.toLowerCase().includes(q))
     .slice(0, 3)
-    .map((l) => ({ title: l.label, sub: 'link', icon: '#i-' + (l.icon || 'external'), url: l.url }));
+    .map((l) => ({ title: l.title, sub: 'link', icon: '#i-' + (l.icon || 'external'), url: l.url }));
   const rows = [...es, ...ls];
   if (((data && data.engines) || []).length) rows.push({ search: true });
   return rows;

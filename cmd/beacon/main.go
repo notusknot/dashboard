@@ -30,9 +30,9 @@ func main() {
 	defer stop()
 
 	var cfg config.File
-	var src server.Source
+	var src, links server.Source
 	if *demo {
-		cfg, src = demoConfig(), demoSource{}
+		cfg, src, links = demoConfig(), demoSource{}, demoLinks{}
 		log.Print("beacon: --demo mode, serving fabricated data")
 	} else {
 		if *configPath == "" {
@@ -46,14 +46,19 @@ func main() {
 		if err != nil {
 			log.Fatalf("beacon: %v", err)
 		}
+		linkRunner, err := provider.NewRunner(config.LinkChecks(cfg.Links), cfg.StaleAfter)
+		if err != nil {
+			log.Fatalf("beacon: links: %v", err)
+		}
 		runner.Start(ctx)
-		src = runner
+		linkRunner.Start(ctx)
+		src, links = runner, linkRunner
 	}
 	if *listen != "" {
 		cfg.Listen = *listen
 	}
 
-	srv := &http.Server{Addr: cfg.Listen, Handler: server.New(src, cfg)}
+	srv := &http.Server{Addr: cfg.Listen, Handler: server.New(src, links, cfg)}
 	go func() {
 		<-ctx.Done()
 		sctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)

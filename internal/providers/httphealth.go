@@ -50,8 +50,12 @@ func (h *httpHealth) Poll(ctx context.Context) provider.Result {
 	if err != nil {
 		return provider.Errorf("GET %s: %v", h.url, err)
 	}
-	if code != h.expect {
-		res := provider.Errorf("GET %s: HTTP %d, want %d", h.url, code, h.expect)
+	// expectStatus = 0 means "any answer below 500" (used for link checks).
+	if code != h.expect && (h.expect != 0 || code >= 500) {
+		res := provider.Errorf("GET %s: HTTP %d", h.url, code)
+		if h.expect != 0 {
+			res.Error += fmt.Sprintf(", want %d", h.expect)
+		}
 		res.Metrics = map[string]any{"status": code}
 		return res
 	}

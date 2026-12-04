@@ -15,20 +15,31 @@ type demoSource struct{}
 func demoConfig() config.File {
 	cfg := config.Default()
 	cfg.HostLabel = "demo · beacon"
-	cfg.Links = []config.Link{
-		{Label: "Home Assistant", URL: "#", Icon: "home"},
-		{Label: "Immich", URL: "#", Icon: "image"},
-		{Label: "Miniflux", URL: "#", Icon: "book"},
-		{Label: "Navidrome", URL: "#", Icon: "music"},
-		{Label: "Gitea", URL: "#", Icon: "terminal"},
-		{Label: "Grafana", URL: "#", Icon: "activity"},
-		{Label: "Vaultwarden", URL: "#", Icon: "shield"},
-	}
 	cfg.Engines = []config.Engine{
 		{Name: "SearXNG", URL: "https://searxng.example.ts.net/search?q="},
 		{Name: "Startpage", URL: "https://www.startpage.com/sp/search?query="},
 	}
 	return cfg
+}
+
+// demoLinks fabricates the top strip: mostly up, one down, one pending.
+type demoLinks struct{}
+
+func (demoLinks) Snapshot() []provider.Entry {
+	l := func(title, icon string, st provider.Status, err string) provider.Entry {
+		return provider.Entry{Type: "http-health", Title: title, Icon: icon, URL: "#",
+			Result: provider.Result{Status: st, Error: err, UpdatedAt: time.Now()}}
+	}
+	up := provider.StatusOK
+	return []provider.Entry{
+		l("Home Assistant", "home", up, ""),
+		l("Immich", "image", up, ""),
+		l("Miniflux", "book", up, ""),
+		l("Navidrome", "music", provider.StatusError, "GET https://navidrome: connection refused"),
+		l("Gitea", "terminal", up, ""),
+		l("Grafana", "activity", up, ""),
+		l("Vaultwarden", "shield", provider.StatusUnknown, ""),
+	}
 }
 
 func (demoSource) Snapshot() []provider.Entry {

@@ -44,13 +44,6 @@ func LinkChecks(links []Link) []provider.Config {
 	return out
 }
 
-// Engine is a web search engine for the command bar. URL is a prefix the
-// query gets appended to.
-type Engine struct {
-	Name string `toml:"name" json:"name"`
-	URL  string `toml:"url" json:"url"`
-}
-
 // File is the fully parsed and validated config.
 type File struct {
 	Listen         string
@@ -58,7 +51,6 @@ type File struct {
 	RefreshSeconds int
 	HostLabel      string
 	Links          []Link
-	Engines        []Engine
 	Providers      []provider.Config
 }
 
@@ -78,7 +70,6 @@ type rawFile struct {
 		HostLabel      string `toml:"hostLabel"`
 	} `toml:"server"`
 	Links     []Link           `toml:"links"`
-	Engines   []Engine         `toml:"engines"`
 	Providers []map[string]any `toml:"providers"`
 }
 
@@ -120,7 +111,6 @@ func Load(path string) (File, error) {
 		}
 	}
 	f.Links = raw.Links
-	f.Engines = raw.Engines
 
 	seen := map[string]bool{}
 	for i, m := range raw.Providers {

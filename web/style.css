@@ -31,10 +31,6 @@ button { font: inherit; color: inherit; }
 	background: var(--wall) center / cover no-repeat;
 }
 
-/* Page-wide health strip: quiet when healthy, accent when not. */
-#verdict-bar { height: var(--edge); background: var(--rule); }
-#verdict-bar.v-warn, #verdict-bar.v-fail { background: var(--accent); }
-
 .wrap {
 	max-width: 1320px; margin: 0 auto;
 	/* Respect the notch/rounded corners/home indicator in standalone mode. */
@@ -43,15 +39,14 @@ button { font: inherit; color: inherit; }
 }
 
 /* Shared surfaces and controls */
-.cmd, .results, .pill, .card, .icon-btn, .eng, .card-links a {
+.pill, .card, .icon-btn, .card-links a {
 	background: var(--panel); border: var(--line) solid var(--rule);
 }
-.icon-btn, .eng, .card-links a, a.pill { cursor: pointer; color: var(--text); text-decoration: none; }
-.icon-btn:hover, .eng:hover, .card-links a:hover, a.pill:hover { background: var(--hover); }
-/* Current item: selection background plus an accent edge. */
-.eng.on, .result-row.active { background: var(--select); box-shadow: inset var(--edge) 0 var(--accent); }
+.icon-btn, .card-links a, a.pill { cursor: pointer; color: var(--text); text-decoration: none; }
+.icon-btn:hover, .card-links a:hover, a.pill:hover { background: var(--hover); }
 
-.icon-btn { display: flex; align-items: center; justify-content: center; flex: none; width: 56px; }
+/* 40px = one pill's height, so the buttons sit level with the first strip row. */
+.icon-btn { display: flex; align-items: center; justify-content: center; flex: none; width: 56px; height: 40px; }
 
 /* ── Banner (fetch failure) ────────────────────────────────────────────── */
 .banner {
@@ -62,38 +57,9 @@ button { font: inherit; color: inherit; }
 }
 .banner[hidden] { display: none; }
 
-/* ── Command bar ───────────────────────────────────────────────────────── */
-.cmd-row { display: flex; gap: var(--space-1); margin-bottom: var(--space-2); }
-.cmd-wrap { position: relative; flex: 1; min-width: 0; }
-.cmd {
-	display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-1);
-	padding: 0 var(--space-1) 0 var(--pad);
-	border-color: var(--text-2); color: var(--text-2);
-}
-.cmd:focus-within { outline: var(--edge) solid var(--accent); outline-offset: var(--edge); }
-.cmd input {
-	flex: 1 1 10rem; min-width: 0; border: none; outline: none; background: transparent;
-	font: inherit; color: var(--text); caret-color: var(--accent);
-	padding: 14px 0;
-}
-.cmd input::placeholder { color: var(--text-2); }
-#engines { display: flex; gap: 4px; flex: none; padding-bottom: 4px; }
-#engines:empty { display: none; }
-.eng { padding: 4px 10px; font-family: var(--font-label); font-size: var(--text-sm); }
-.kbd { flex: none; font-size: var(--text-sm); border: var(--line) solid var(--rule); padding: 0 6px; }
-/* Touch devices: no keyboard shortcut, and search uses the first engine. */
-@media (pointer: coarse) { .kbd, #engines { display: none; } }
-
-.results { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 20; }
-.results[hidden] { display: none; }
-.result-row { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); cursor: pointer; }
-.result-ico { display: flex; color: var(--text-2); flex: none; }
-.result-main, .result-label { flex: 1; min-width: 0; font-size: var(--text-md); }
-.result-sub, .result-hint { font-size: var(--text-sm); color: var(--text-2); }
-.result-hint { flex: none; }
-
 /* ── Health strip ──────────────────────────────────────────────────────── */
-.pills { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-2); }
+.top { display: flex; align-items: flex-start; gap: var(--space-1); margin-bottom: var(--space-2); }
+.pills { display: flex; flex-wrap: wrap; gap: var(--space-1); flex: 1; min-width: 0; }
 .pill { display: inline-flex; align-items: center; gap: var(--space-1); padding: 6px 12px; font-size: var(--text-md); }
 .dot { width: 10px; height: 10px; flex: none; box-sizing: border-box; }
 .d-up { background: var(--up); }

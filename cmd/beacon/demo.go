@@ -15,10 +15,6 @@ type demoSource struct{}
 func demoConfig() config.File {
 	cfg := config.Default()
 	cfg.HostLabel = "demo · beacon"
-	cfg.Engines = []config.Engine{
-		{Name: "SearXNG", URL: "https://searxng.example.ts.net/search?q="},
-		{Name: "Startpage", URL: "https://www.startpage.com/sp/search?query="},
-	}
 	return cfg
 }
 

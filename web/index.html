@@ -59,7 +59,6 @@
 </defs></svg>
 
 <div id="root">
-  <div id="verdict-bar"></div>
   <div class="wrap">
 
     <div id="banner" class="banner" hidden>
@@ -67,16 +66,8 @@
       <span>beacon is unreachable — showing last known data</span>
     </div>
 
-    <div class="cmd-row">
-      <div class="cmd-wrap">
-        <div class="cmd">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><use href="#i-search"></use></svg>
-          <input id="q" aria-label="Search" placeholder="Search the web or jump to a service…" spellcheck="false" autocomplete="off">
-          <div id="engines"></div>
-          <span class="kbd mono">/</span>
-        </div>
-        <div id="results" class="results" hidden></div>
-      </div>
+    <div class="top">
+      <div id="pills" class="pills"></div>
       <button id="wall-btn" class="icon-btn" title="Set wallpaper">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-image"></use></svg>
       </button>
@@ -85,8 +76,6 @@
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use id="theme-icon" href="#i-moon"></use></svg>
       </button>
     </div>
-
-    <div id="pills" class="pills"></div>
 
     <div id="grid" class="grid"></div>
 

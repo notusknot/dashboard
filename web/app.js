@@ -6,9 +6,6 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 let data = null;      // last /api/status payload
 let failed = false;   // last fetch failed
-let query = '';
-let engineIdx = 0;
-let activeIndex = 0;
 let fetchTimer = null;
 
 // ── time formatting ─────────────────────────────────────────────────────────
@@ -179,11 +176,6 @@ function render() {
   const es = (data && data.providers) || [];
 
   const links = (data && data.links) || [];
-
-  // status strip (a down link counts as a failure)
-  const nFail = es.filter((e) => visual(e) === 'fail').length + links.filter((l) => l.status === 'error').length;
-  const nWarn = es.filter((e) => visual(e) === 'warn' || (e.stale && visual(e) !== 'fail')).length;
-  $('verdict-bar').className = !data ? 'v-none' : nFail ? 'v-fail' : nWarn ? 'v-warn' : '';
   $('banner').hidden = !failed;
 
   // top strip: one pill per link with an up/down dot
@@ -195,92 +187,7 @@ function render() {
 
   // card grid (stable sort keeps config order within a rank)
   $('grid').innerHTML = [...es].sort((a, b) => rank(a) - rank(b)).map((e) => cardHTML(e, now)).join('');
-
-  renderEngines();
-  renderResults();
 }
-
-function renderEngines() {
-  const engines = (data && data.engines) || [];
-  $('engines').innerHTML = engines.map((en, i) =>
-    `<button class="eng${i === engineIdx ? ' on' : ''}" data-i="${i}">${esc(en.name)}</button>`).join('');
-}
-
-// ── command bar ─────────────────────────────────────────────────────────────
-
-function searchRows() {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
-  const es = ((data && data.providers) || [])
-    .filter((e) => [e.id, e.title, e.subtitle, e.type].some((x) => (x || '').toLowerCase().includes(q)))
-    .slice(0, 5)
-    .map((e) => ({ title: e.title, sub: e.subtitle || e.type, icon: iconOf(e), url: e.url }));
-  const ls = ((data && data.links) || [])
-    .filter((l) => l.title.toLowerCase().includes(q))
-    .slice(0, 3)
-    .map((l) => ({ title: l.title, sub: 'link', icon: '#i-' + (l.icon || 'external'), url: l.url }));
-  const rows = [...es, ...ls];
-  if (((data && data.engines) || []).length) rows.push({ search: true });
-  return rows;
-}
-
-function renderResults() {
-  const rows = searchRows();
-  const box = $('results');
-  box.hidden = !rows.length;
-  if (!rows.length) return;
-  const en = (data.engines || [])[engineIdx];
-  box.innerHTML = rows.map((r, i) => r.search
-    ? `<div class="result-row${i === activeIndex ? ' active' : ''}" data-i="${i}">
-        <span class="result-ico search">${svgUse('#i-search', 18)}</span>
-        <div class="result-label">Search ${esc(en ? en.name : '')} for “${esc(query.trim())}”</div>
-        <span class="result-hint mono">Search ↵</span></div>`
-    : `<div class="result-row${i === activeIndex ? ' active' : ''}" data-i="${i}">
-        <span class="result-ico">${svgUse(r.icon, 18)}</span>
-        <div class="result-main"><div class="result-title">${esc(r.title)}</div><div class="result-sub mono">${esc(r.sub)}</div></div>
-        <span class="result-hint mono">Open ↵</span></div>`).join('');
-}
-
-function activate(i) {
-  const rows = searchRows();
-  const r = rows[i];
-  if (!r) return;
-  if (r.search) {
-    const en = (data.engines || [])[engineIdx];
-    if (en) window.open(en.url + encodeURIComponent(query.trim()), '_blank', 'noopener');
-  } else if (r.url && r.url !== '#') {
-    window.open(r.url, '_blank', 'noopener');
-  }
-}
-
-const input = $('q');
-input.addEventListener('input', () => { query = input.value; activeIndex = 0; renderResults(); });
-input.addEventListener('keydown', (e) => {
-  const len = searchRows().length;
-  if (e.key === 'ArrowDown') { e.preventDefault(); activeIndex = Math.min(len - 1, activeIndex + 1); renderResults(); }
-  else if (e.key === 'ArrowUp') { e.preventDefault(); activeIndex = Math.max(0, activeIndex - 1); renderResults(); }
-  else if (e.key === 'Enter') { e.preventDefault(); activate(activeIndex); }
-  else if (e.key === 'Escape') { query = input.value = ''; activeIndex = 0; renderResults(); }
-});
-$('results').addEventListener('click', (e) => {
-  const row = e.target.closest('.result-row');
-  if (row) activate(Number(row.dataset.i));
-});
-$('results').addEventListener('mouseover', (e) => {
-  const row = e.target.closest('.result-row');
-  if (row && Number(row.dataset.i) !== activeIndex) { activeIndex = Number(row.dataset.i); renderResults(); }
-});
-$('engines').addEventListener('click', (e) => {
-  const btn = e.target.closest('.eng');
-  if (btn) { engineIdx = Number(btn.dataset.i); renderEngines(); renderResults(); input.focus(); }
-});
-document.addEventListener('keydown', (e) => {
-  const typing = /INPUT|TEXTAREA/.test(e.target.tagName || '');
-  if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
-    e.preventDefault();
-    input.focus();
-  }
-});
 
 // ── theme ───────────────────────────────────────────────────────────────────
 
@@ -369,10 +276,6 @@ setInterval(() => { if (data && !document.hidden) render(); }, 30000); // keep a
 
 // Re-poll the moment the app is foregrounded (standalone apps resume, not reload).
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
-
-// Focusing the search field on load steals the viewport on mobile (keyboard pops
-// up); only auto-focus where there's a real keyboard.
-if (matchMedia('(pointer: fine)').matches) input.focus();
 
 // App shell: cache for instant, offline-capable launches.
 if ('serviceWorker' in navigator)

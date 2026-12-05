@@ -36,7 +36,6 @@ func New(providers, links Source, cfg config.File) http.Handler {
 			"refreshSeconds": cfg.RefreshSeconds,
 			"hostLabel":      cfg.HostLabel,
 			"links":          links.Snapshot(),
-			"engines":        cfg.Engines,
 			"providers":      providers.Snapshot(),
 		})
 	})

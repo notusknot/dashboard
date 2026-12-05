@@ -117,11 +117,10 @@ Helpers you get for free: `reqString`/`optString`/`optInt`/`optFloat`/
 ## Config reference
 
 Global (`[server]`): `listen`, `staleAfter`, `refreshSeconds`, `hostLabel`.
-Optional `[[links]]` and `[[engines]]` (command-bar web search: `name`, `url`
-prefix).
+Optional `[[links]]`.
 
 There are two kinds of entry. **Links** (`label`, `url`, `icon`, optional
-`check`) are your apps: each one sits in the strip under the search bar with
+`check`) are your apps: each one sits in the top strip with
 a green/red dot, checked every minute. Any HTTP answer below 500 is up (so a
 login page or redirect is fine); a 5xx or no answer is down. `check` probes
 something other than `url`: another URL, or a `host:port` to TCP-dial.

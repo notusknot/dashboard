@@ -116,9 +116,14 @@ Helpers you get for free: `reqString`/`optString`/`optInt`/`optFloat`/
 
 ## Config reference
 
-Global (`[server]`): `listen`, `staleAfter`, `refreshSeconds`, `hostLabel`,
-`info` (default `true`: the bottom-left info button with uptime, what's down,
-and the restic/disk/ntfy providers at a glance; NixOS: `services.beacon.info.enable`).
+Global (`[server]`): `listen`, `staleAfter`, `refreshSeconds`, `hostLabel`.
+
+`[info]` is the bottom-left info button: host uptime, what's down, disk usage,
+the 3 latest ntfy messages and restic status. It runs its own checks, so it
+works without any cards: `enable` (default `true`), `mounts` (default `["/"]`),
+and optional `ntfy` / `restic` tables taking the same keys as those providers
+(without them, it falls back to an ntfy/restic card if you have one). NixOS:
+`services.beacon.info.{enable,mounts,ntfy,restic}`.
 Optional `[[links]]`.
 
 There are two kinds of entry. **Links** (`label`, `url`, `icon`, optional

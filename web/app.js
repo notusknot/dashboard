@@ -207,7 +207,8 @@ function renderInfo(now) {
   if (!info) return;
 
   const es = data.providers || [];
-  const byType = (t) => es.find((e) => e.type === t);
+  // The panel's own checks first, else a card of the same type.
+  const byType = (t) => (info.checks || []).find((e) => e.type === t) || es.find((e) => e.type === t);
   const row = (k, v, cls = '') => `<div class="info-row"><span class="info-k">${k}</span><span class="info-v ${cls}" title="${v}">${v}</span></div>`;
   const status = (e) => { const v = visual(e); return v === 'ok' && e.stale ? 'stale' : LABEL[v].toLowerCase(); };
   const bad = (e) => visual(e) !== 'ok' || e.stale;
@@ -220,10 +221,17 @@ function renderInfo(now) {
   html += row('down', down.length ? esc(down.join(', ')) : 'none', down.length ? 'bad' : '');
 
   const restic = byType('restic');
-  if (restic) html += row('backup', esc(status(restic) + (restic.summary ? ' · ' + restic.summary : '')), bad(restic) ? 'bad' : '');
+  if (restic) html += row('backup', esc(bad(restic)
+    ? status(restic) + ' · ' + (restic.error || restic.summary || '').split('\n')[0]
+    : restic.summary || status(restic)), bad(restic) ? 'bad' : '');
 
   const disk = byType('disk');
-  if (disk) html += row('storage', esc(disk.summary || status(disk)), bad(disk) ? 'bad' : '');
+  if (disk) {
+    const bars = Object.entries(disk.metrics || {}).filter(([, m]) => m && m.t === 'bar').sort(([a], [b]) => a.localeCompare(b));
+    html += bars.length
+      ? bars.map(([m, b]) => row(esc(m), esc(`${b.valueLabel} · ${Math.round(b.value)}%`), b.value >= b.warnAt ? 'bad' : '')).join('')
+      : row('storage', esc(disk.error || status(disk)), bad(disk) ? 'bad' : '');
+  }
 
   const ntfy = byType('ntfy');
   if (ntfy && ntfy.items && ntfy.items.length)

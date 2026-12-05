@@ -24,9 +24,9 @@ type Source interface {
 	Snapshot() []provider.Entry
 }
 
-// New serves providers (the cards) and links (the top strip, each with its
-// own up/down check).
-func New(providers, links Source, cfg config.File) http.Handler {
+// New serves providers (the cards), links (the top strip, each with its own
+// up/down check) and info (the info panel's hidden checks; may be nil).
+func New(providers, links, info Source, cfg config.File) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -39,7 +39,11 @@ func New(providers, links Source, cfg config.File) http.Handler {
 			"providers":      providers.Snapshot(),
 		}
 		if cfg.Info {
-			resp["info"] = map[string]any{"bootedAt": bootTime()}
+			var checks []provider.Entry
+			if info != nil {
+				checks = info.Snapshot()
+			}
+			resp["info"] = map[string]any{"bootedAt": bootTime(), "checks": checks}
 		}
 		json.NewEncoder(w).Encode(resp)
 	})

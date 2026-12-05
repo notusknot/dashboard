@@ -50,7 +50,8 @@ type File struct {
 	StaleAfter     time.Duration
 	RefreshSeconds int
 	HostLabel      string
-	Info           bool // show the info button (bottom-left glance panel)
+	Info           bool              // show the info button (bottom-left glance panel)
+	InfoChecks     []provider.Config // the panel's own hidden checks: storage, ntfy, restic
 	Links          []Link
 	Providers      []provider.Config
 }
@@ -70,9 +71,14 @@ type rawFile struct {
 		StaleAfter     string `toml:"staleAfter"`
 		RefreshSeconds int    `toml:"refreshSeconds"`
 		HostLabel      string `toml:"hostLabel"`
-		Info           *bool  `toml:"info"`
 	} `toml:"server"`
-	Links     []Link           `toml:"links"`
+	Links []Link `toml:"links"`
+	Info  struct {
+		Enable *bool          `toml:"enable"`
+		Mounts []string       `toml:"mounts"`
+		Ntfy   map[string]any `toml:"ntfy"`
+		Restic map[string]any `toml:"restic"`
+	} `toml:"info"`
 	Providers []map[string]any `toml:"providers"`
 }
 
@@ -88,7 +94,7 @@ func Load(path string) (File, error) {
 	for _, k := range meta.Undecoded() {
 		// provider tables decode into maps; their nested keys are consumed by
 		// the provider constructors, not here.
-		if strings.HasPrefix(k.String(), "providers.") {
+		if strings.HasPrefix(k.String(), "providers.") || strings.HasPrefix(k.String(), "info.ntfy.") || strings.HasPrefix(k.String(), "info.restic.") {
 			continue
 		}
 		return f, fmt.Errorf("%s: unknown config key %q", path, k.String())
@@ -101,9 +107,6 @@ func Load(path string) (File, error) {
 		f.RefreshSeconds = raw.Server.RefreshSeconds
 	}
 	f.HostLabel = raw.Server.HostLabel
-	if raw.Server.Info != nil {
-		f.Info = *raw.Server.Info
-	}
 	if raw.Server.StaleAfter != "" {
 		d, err := time.ParseDuration(raw.Server.StaleAfter)
 		if err != nil {
@@ -117,6 +120,14 @@ func Load(path string) (File, error) {
 		}
 	}
 	f.Links = raw.Links
+	if raw.Info.Enable != nil {
+		f.Info = *raw.Info.Enable
+	}
+	if f.Info {
+		if f.InfoChecks, err = infoChecks(raw.Info.Mounts, raw.Info.Ntfy, raw.Info.Restic); err != nil {
+			return f, err
+		}
+	}
 
 	seen := map[string]bool{}
 	for i, m := range raw.Providers {
@@ -134,6 +145,46 @@ func Load(path string) (File, error) {
 		f.Providers = append(f.Providers, cfg)
 	}
 	return f, nil
+}
+
+// infoChecks builds the info panel's own checks, independent of any cards:
+// storage (default "/"), and ntfy/restic when their tables are set. Those
+// tables take the same keys as the matching provider type.
+func infoChecks(mounts []string, ntfy, restic map[string]any) ([]provider.Config, error) {
+	if len(mounts) == 0 {
+		mounts = []string{"/"}
+	}
+	ms := make([]any, len(mounts))
+	for i, m := range mounts {
+		ms[i] = m
+	}
+	tables := []struct {
+		typ, interval string
+		opts          map[string]any
+	}{
+		{"disk", "5m", map[string]any{"mounts": ms}},
+		{"ntfy", "1m", ntfy},
+		{"restic", "15m", restic},
+	}
+	var out []provider.Config
+	for _, t := range tables {
+		if t.opts == nil {
+			continue
+		}
+		t.opts["id"], t.opts["type"] = "info-"+t.typ, t.typ
+		if _, ok := t.opts["interval"]; !ok {
+			t.opts["interval"] = t.interval
+		}
+		cfg, err := parseProvider(t.opts)
+		if err == nil {
+			err = checkSecretFiles(cfg.Options)
+		}
+		if err != nil {
+			return nil, fmt.Errorf("info.%s: %w", t.typ, err)
+		}
+		out = append(out, cfg)
+	}
+	return out, nil
 }
 
 func parseProvider(m map[string]any) (provider.Config, error) {

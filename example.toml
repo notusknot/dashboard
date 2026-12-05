@@ -15,8 +15,16 @@ staleAfter = "15m"
 refreshSeconds = 30
 # Small label in the header, e.g. "tailnet · start.ts.net".
 hostLabel = "tailnet · start.ts.net"
-# Bottom-left info button: uptime, what's down, backup, storage, latest ntfy.
-info = true
+
+# ── Info panel (optional) ──────────────────────────────────────────────
+# The bottom-left info button: uptime, what's down, storage, latest ntfy
+# messages and restic status. It runs its own checks, so it needs no cards.
+[info]
+enable = true            # default
+mounts = ["/"]           # storage rows (default ["/"])
+# ntfy and restic rows appear when configured; same keys as those providers.
+# ntfy = { url = "https://ntfy.your-tailnet.ts.net", topic = "homelab-alerts" }
+# restic = { repository = "/srv/backup/restic", passwordFile = "/run/credentials/beacon.service/restic-pw" }
 
 # ── Links (optional) ──────────────────────────────────────────────────────
 # Your apps, shown in the top strip with a green/red up/down dot (checked

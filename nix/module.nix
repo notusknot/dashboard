@@ -68,14 +68,45 @@ in
       description = "Group to run as. Null uses systemd DynamicUser.";
     };
 
-    info.enable = lib.mkOption {
-      type = lib.types.bool;
-      default = true;
-      description = ''
-        Show the info button in the bottom-left corner: a small panel with
-        host uptime, what's down, and the restic, disk and ntfy providers'
-        latest state (rows for providers you haven't configured are skipped).
-      '';
+    info = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = ''
+          Show the info button in the bottom-left corner: a small panel with
+          host uptime, what's down, disk usage, the latest ntfy messages and
+          restic status. It runs its own checks, independent of any cards.
+        '';
+      };
+
+      mounts = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ "/" ];
+        description = "Mount points shown as storage rows in the info panel.";
+      };
+
+      ntfy = lib.mkOption {
+        type = lib.types.nullOr (lib.types.attrsOf lib.types.anything);
+        default = null;
+        example = { url = "https://ntfy.example.ts.net"; topic = "homelab-alerts"; };
+        description = ''
+          ntfy topic whose latest 3 messages the info panel shows. Takes the
+          ntfy provider's keys (`url`, `topic`, optional `since`). Null
+          falls back to an ntfy card, if any.
+        '';
+      };
+
+      restic = lib.mkOption {
+        type = lib.types.nullOr (lib.types.attrsOf lib.types.anything);
+        default = null;
+        example = { repository = "/srv/backup/restic"; passwordFile = "/run/credentials/beacon.service/restic-pw"; };
+        description = ''
+          restic repository whose status the info panel shows. Takes the
+          restic provider's keys (`repository`, `passwordFile`, optional
+          `staleAfter`, `extraArgs`); `pkgs.restic` is added to the service
+          PATH. Null falls back to a restic card, if any.
+        '';
+      };
     };
 
     settings = lib.mkOption {
@@ -177,7 +208,12 @@ in
 
     services.beacon.settings.server.listen =
       lib.mkDefault "${cfg.listenAddress}:${toString cfg.port}";
-    services.beacon.settings.server.info = lib.mkDefault cfg.info.enable;
+    services.beacon.settings.info = {
+      enable = lib.mkDefault cfg.info.enable;
+      mounts = lib.mkDefault cfg.info.mounts;
+      ntfy = lib.mkIf (cfg.info.ntfy != null) cfg.info.ntfy;
+      restic = lib.mkIf (cfg.info.restic != null) cfg.info.restic;
+    };
 
     networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall [ cfg.port ];
 
@@ -192,7 +228,7 @@ in
       wantedBy = [ "multi-user.target" ];
       wants = [ "network-online.target" ];
       after = [ "network-online.target" ];
-      path = cfg.extraPackages;
+      path = cfg.extraPackages ++ lib.optional (cfg.info.restic != null) pkgs.restic;
 
       # restic wants a cache directory; point HOME at our private cache.
       environment.HOME = "/var/cache/beacon";

@@ -50,6 +50,7 @@ type File struct {
 	StaleAfter     time.Duration
 	RefreshSeconds int
 	HostLabel      string
+	Info           bool // show the info button (bottom-left glance panel)
 	Links          []Link
 	Providers      []provider.Config
 }
@@ -59,6 +60,7 @@ func Default() File {
 		Listen:         "127.0.0.1:8383",
 		StaleAfter:     15 * time.Minute,
 		RefreshSeconds: 30,
+		Info:           true,
 	}
 }
 
@@ -68,6 +70,7 @@ type rawFile struct {
 		StaleAfter     string `toml:"staleAfter"`
 		RefreshSeconds int    `toml:"refreshSeconds"`
 		HostLabel      string `toml:"hostLabel"`
+		Info           *bool  `toml:"info"`
 	} `toml:"server"`
 	Links     []Link           `toml:"links"`
 	Providers []map[string]any `toml:"providers"`
@@ -98,6 +101,9 @@ func Load(path string) (File, error) {
 		f.RefreshSeconds = raw.Server.RefreshSeconds
 	}
 	f.HostLabel = raw.Server.HostLabel
+	if raw.Server.Info != nil {
+		f.Info = *raw.Server.Info
+	}
 	if raw.Server.StaleAfter != "" {
 		d, err := time.ParseDuration(raw.Server.StaleAfter)
 		if err != nil {

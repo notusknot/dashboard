@@ -116,7 +116,9 @@ Helpers you get for free: `reqString`/`optString`/`optInt`/`optFloat`/
 
 ## Config reference
 
-Global (`[server]`): `listen`, `staleAfter`, `refreshSeconds`, `hostLabel`.
+Global (`[server]`): `listen`, `staleAfter`, `refreshSeconds`, `hostLabel`,
+`info` (default `true`: the bottom-left info button with uptime, what's down,
+and the restic/disk/ntfy providers at a glance; NixOS: `services.beacon.info.enable`).
 Optional `[[links]]`.
 
 There are two kinds of entry. **Links** (`label`, `url`, `icon`, optional

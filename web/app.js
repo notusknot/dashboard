@@ -187,7 +187,59 @@ function render() {
 
   // card grid (stable sort keeps config order within a rank)
   $('grid').innerHTML = [...es].sort((a, b) => rank(a) - rank(b)).map((e) => cardHTML(e, now)).join('');
+
+  renderInfo(now);
 }
+
+// ── info panel ──────────────────────────────────────────────────────────────
+// A bottom-left glance: uptime, what's down, backups, storage, latest alerts.
+// Built from the same payload as the page; rows for absent providers are skipped.
+
+function fmtUptime(ms) {
+  const m = Math.floor(ms / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24);
+  return d ? `${d}d ${h % 24}h` : h ? `${h}h ${m % 60}m` : `${m}m`;
+}
+
+function renderInfo(now) {
+  const info = data && data.info;
+  $('info').hidden = !info;
+  root.classList.toggle('has-info', !!info);
+  if (!info) return;
+
+  const es = data.providers || [];
+  const byType = (t) => es.find((e) => e.type === t);
+  const row = (k, v, cls = '') => `<div class="info-row"><span class="info-k">${k}</span><span class="info-v ${cls}" title="${v}">${v}</span></div>`;
+  const status = (e) => { const v = visual(e); return v === 'ok' && e.stale ? 'stale' : LABEL[v].toLowerCase(); };
+  const bad = (e) => visual(e) !== 'ok' || e.stale;
+
+  let html = '';
+  if (hasTime(info.bootedAt)) html += row('uptime', fmtUptime(now - Date.parse(info.bootedAt)));
+
+  const down = [...(data.links || []).filter((l) => l.status === 'error'),
+    ...es.filter((e) => ['fail', 'down'].includes(visual(e)))].map((e) => e.title);
+  html += row('down', down.length ? esc(down.join(', ')) : 'none', down.length ? 'bad' : '');
+
+  const restic = byType('restic');
+  if (restic) html += row('backup', esc(status(restic) + (restic.summary ? ' · ' + restic.summary : '')), bad(restic) ? 'bad' : '');
+
+  const disk = byType('disk');
+  if (disk) html += row('storage', esc(disk.summary || status(disk)), bad(disk) ? 'bad' : '');
+
+  const ntfy = byType('ntfy');
+  if (ntfy && ntfy.items && ntfy.items.length)
+    html += `<div class="info-feed">${ntfy.items.slice(0, 3).map((it) =>
+      `<div class="info-row"><span class="info-v" title="${esc(it.message || '')}">${esc(it.title || it.message || '')}</span><span class="info-k">${fmtShort(now - Date.parse(it.time))}</span></div>`).join('')}</div>`;
+
+  $('info-panel').innerHTML = html;
+}
+
+function toggleInfo(open) {
+  $('info-panel').hidden = !open;
+  $('info-btn').setAttribute('aria-expanded', open);
+}
+$('info-btn').addEventListener('click', () => toggleInfo($('info-panel').hidden));
+document.addEventListener('click', (e) => { if (!$('info').contains(e.target)) toggleInfo(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleInfo(false); });
 
 // ── theme ───────────────────────────────────────────────────────────────────
 

@@ -68,6 +68,16 @@ in
       description = "Group to run as. Null uses systemd DynamicUser.";
     };
 
+    info.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Show the info button in the bottom-left corner: a small panel with
+        host uptime, what's down, and the restic, disk and ntfy providers'
+        latest state (rows for providers you haven't configured are skipped).
+      '';
+    };
+
     settings = lib.mkOption {
       type = settingsFormat.type;
       default = { };
@@ -167,6 +177,7 @@ in
 
     services.beacon.settings.server.listen =
       lib.mkDefault "${cfg.listenAddress}:${toString cfg.port}";
+    services.beacon.settings.server.info = lib.mkDefault cfg.info.enable;
 
     networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall [ cfg.port ];
 

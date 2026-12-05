@@ -66,6 +66,30 @@ button { font: inherit; color: inherit; }
 .d-down { background: var(--down); }
 .d-wait { border: var(--line) solid var(--idle); }
 
+/* ── Info (bottom-left glance) ─────────────────────────────────────────── */
+.info {
+	position: fixed; z-index: 10;
+	left: max(var(--gutter), env(safe-area-inset-left));
+	bottom: max(var(--gutter), env(safe-area-inset-bottom));
+	display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+}
+.info[hidden], .info-panel[hidden] { display: none; }
+#info-btn[aria-expanded='true'] { background: var(--select); }
+.info-panel {
+	box-sizing: border-box; width: min(340px, calc(100vw - 2 * var(--gutter)));
+	padding: var(--space-1) var(--space-2);
+	background: var(--panel); border: var(--line) solid var(--rule);
+	font-size: var(--text-sm); font-family: var(--font-label);
+}
+.info-row { display: flex; justify-content: space-between; gap: var(--space-2); padding: 2px 0; }
+.info-k { color: var(--text-2); flex: none; }
+.info-v { text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.info-v.bad { color: var(--fail); }
+.info-feed { border-top: var(--line) solid var(--rule); margin-top: 4px; padding-top: 4px; }
+.info-feed .info-v { text-align: left; }
+/* Keep the last cards clear of the fixed button. */
+#root.has-info .wrap { padding-bottom: calc(var(--space-3) + 40px + env(safe-area-inset-bottom)); }
+
 /* ── Cards ─────────────────────────────────────────────────────────────── */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(288px, 1fr)); gap: var(--space-1); }
 

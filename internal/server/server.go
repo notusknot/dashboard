@@ -31,13 +31,17 @@ func New(providers, links Source, cfg config.File) http.Handler {
 	mux.HandleFunc("GET /api/status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
-		json.NewEncoder(w).Encode(map[string]any{
+		resp := map[string]any{
 			"generatedAt":    time.Now(),
 			"refreshSeconds": cfg.RefreshSeconds,
 			"hostLabel":      cfg.HostLabel,
 			"links":          links.Snapshot(),
 			"providers":      providers.Snapshot(),
-		})
+		}
+		if cfg.Info {
+			resp["info"] = map[string]any{"bootedAt": bootTime()}
+		}
+		json.NewEncoder(w).Encode(resp)
 	})
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("ok"))
